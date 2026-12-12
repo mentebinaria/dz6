@@ -22,6 +22,9 @@ pub fn dialog_truncate_events(app: &mut App, event: &Event) -> Result<bool> {
         if let KeyCode::Char('y') = key.code
             && let Some(f) = &app.file_info.file
         {
+            // to avoid extending the file on a truncate
+            // followed by a write
+            app.hex_view.changed_bytes.clear();
             f.set_len((app.hex_view.offset + 1) as u64)?;
             app.reload_file();
         }
