@@ -1,6 +1,6 @@
 use crossterm::event::{Event, KeyCode};
 use ratatui::Frame;
-use std::io::{Result, Write};
+use std::io::{Result, Seek, Write};
 
 use crate::{
     app::App,
@@ -49,6 +49,7 @@ pub fn dialog_reverse_truncate_events(app: &mut App, event: &Event) -> Result<bo
             let new_buff = buff.drain(app.hex_view.offset..);
 
             if let Some(f) = &mut app.file_info.file {
+                f.seek(std::io::SeekFrom::Start(0))?;
                 f.write_all(new_buff.as_slice())?;
                 f.set_len(new_buff.len() as u64)?;
                 app.reload_file();
