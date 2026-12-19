@@ -1,4 +1,5 @@
-use chrono::{DateTime, Utc};
+// use chrono::{DateTime, Utc};
+use time::UtcDateTime;
 
 use ratatui::{
     Frame,
@@ -167,8 +168,8 @@ fn draw_coff_header(app: &mut App, frame: &mut Frame, area: Rect) {
         let machine = pe.coff_header.machine;
         let number_of_sections = pe.coff_header.number_of_sections;
         let time_date_stamp = pe.coff_header.time_date_stamp;
-        let dt: DateTime<Utc> =
-            DateTime::from_timestamp(time_date_stamp.into(), 0).expect("invalid");
+
+        let dt = UtcDateTime::from_unix_timestamp(time_date_stamp.into()).map(|s| s.to_string());
 
         let rows = [
             Row::new([
@@ -191,7 +192,7 @@ fn draw_coff_header(app: &mut App, frame: &mut Frame, area: Rect) {
                 Cell::new(format!(
                     "{} ({})",
                     number_to_str_radix(time_date_stamp, app.config.header_base),
-                    dt
+                    dt.unwrap_or("(invalid".to_string())
                 )),
             ]),
             Row::new([
